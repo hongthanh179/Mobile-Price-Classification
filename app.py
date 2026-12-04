@@ -23,8 +23,8 @@ st.set_page_config(page_title="Phân loại giá điện thoại", layout="wide"
 API_URL = os.getenv("MOBILE_PRICE_API_URL", "http://127.0.0.1:8000/predict")
 PROJECT_ROOT = ROOT_DIR
 MODEL_OPTIONS = {
-    "Linear SVM — Nguyễn Hồng Thanh": "svm",
-    "Random Forest — Nguyễn Hoàng Thái": "random_forest",
+    "Linear SVM": "svm",
+    "Random Forest": "random_forest",
 }
 
 PRESET_SCENARIOS = {
@@ -160,6 +160,50 @@ PRESET_SCENARIOS = {
         "blue": True,
         "touch_screen": True,
     },
+    "So sánh 2 mô hình — Case A (SVM: Mức 1 | RF: Mức 2)": {
+        "ram": 2432,
+        "battery_power": 1200,
+        "int_memory": 4,
+        "n_cores": 4,
+        "clock_speed": 1.5,
+        "px_width": 550,
+        "px_height": 150,
+        "sc_h": 8,
+        "sc_w": 3,
+        "pc": 5,
+        "fc": 2,
+        "mobile_wt": 150,
+        "m_dep": 0.5,
+        "talk_time": 8,
+        "dual_sim": True,
+        "four_g": True,
+        "three_g": True,
+        "wifi": True,
+        "blue": True,
+        "touch_screen": True,
+    },
+    "So sánh 2 mô hình — Case B (SVM: Mức 3 | RF: Mức 2)": {
+        "ram": 2432,
+        "battery_power": 1200,
+        "int_memory": 64,
+        "n_cores": 4,
+        "clock_speed": 1.5,
+        "px_width": 1950,
+        "px_height": 1900,
+        "sc_h": 18,
+        "sc_w": 15,
+        "pc": 5,
+        "fc": 2,
+        "mobile_wt": 150,
+        "m_dep": 0.5,
+        "talk_time": 8,
+        "dual_sim": True,
+        "four_g": True,
+        "three_g": True,
+        "wifi": True,
+        "blue": True,
+        "touch_screen": True,
+    },
 }
 
 DEFAULT_VALUES = PRESET_SCENARIOS["Tùy chỉnh tự do (Mặc định)"]
@@ -170,14 +214,14 @@ for feature_key, default_val in DEFAULT_VALUES.items():
 
 def load_selected_scenario() -> None:
     chosen = st.session_state["scenario_selector"]
-    for feature_key, val in PRESET_SCENARIOS[chosen].items():
-        st.session_state[feature_key] = val
+    for k, val in PRESET_SCENARIOS[chosen].items():
+        st.session_state[k] = val
 
 
 st.title("Dự đoán phân khúc giá thiết bị di động")
 st.write(
     "Ứng dụng hỗ trợ ước tính phân khúc giá của điện thoại dựa trên cấu hình phần cứng. "
-    "Chọn một trong hai mô hình do các thành viên xây dựng để so sánh dự đoán."
+    "Chọn một trong hai mô hình đã xây dựng để so sánh dự đoán."
 )
 
 selected_model_label = st.selectbox("Mô hình dự đoán", list(MODEL_OPTIONS))
@@ -195,13 +239,11 @@ else:
     st.dataframe(
         [
             {
-                "Thành viên": "Nguyễn Hồng Thanh",
                 "Mô hình": "Linear SVM",
                 "Accuracy": f"{svm_metrics['accuracy']:.2%}",
                 "Macro F1": f"{svm_metrics['macro avg']['f1-score']:.2%}",
             },
             {
-                "Thành viên": "Nguyễn Hoàng Thái",
                 "Mô hình": "Random Forest",
                 "Accuracy": f"{rf_metrics['test']['accuracy']:.2%}",
                 "Macro F1": f"{rf_metrics['test']['f1_macro']:.2%}",
@@ -224,6 +266,16 @@ if selected_scenario == "Mẫu Ranh giới (Mức 1 → Mức 2: Test thông s�
         "Cấu hình đang nằm sát ranh giới Mức 1 (RAM = 1920 MB, Pin = 1200 mAh). "
         "Hãy bấm Dự đoán để xem Mức 1, sau đó giữ nguyên RAM và Pin, kéo tăng Độ phân giải màn hình ngang (1950 px), "
         "dọc (1900 px) và Bộ nhớ trong (64 GB) rồi bấm Dự đoán lại để thấy phân khúc nhảy lên Mức 2."
+    )
+elif selected_scenario == "So sánh 2 mô hình — Case A (SVM: Mức 1 | RF: Mức 2)":
+    st.info(
+        "Case A (RAM = 2432 MB nhưng màn hình 550×150 px và bộ nhớ 4 GB rất thấp): "
+        "Linear SVM cộng dồn điểm tất cả thông số nên hạ xuống Mức 1, trong khi Random Forest chia ngưỡng cứng theo RAM nên giữ Mức 2."
+    )
+elif selected_scenario == "So sánh 2 mô hình — Case B (SVM: Mức 3 | RF: Mức 2)":
+    st.info(
+        "Case B (Giữ nguyên RAM = 2432 MB nhưng nâng màn hình lên 1950×1900 px và bộ nhớ 64 GB): "
+        "Linear SVM cộng hưởng trọng số nên đẩy lên Mức 3, trong khi Random Forest vẫn đóng khung ở Mức 2."
     )
 
 col1, col2, col3 = st.columns(3)
@@ -262,9 +314,9 @@ with col3:
 st.write("---")
 
 
-def predict_locally(payload: dict, model_name: str) -> dict:
-    specifications = MobileSpecifications(**payload)
-    classifier, scaler = load_artifacts(model_name)
+def predict_locally(spec_payload: dict, chosen_model: str) -> dict:
+    specifications = MobileSpecifications(**spec_payload)
+    classifier, scaler = load_artifacts(chosen_model)
     feature_frame = build_feature_frame(specifications)
     scaled_features = scaler.transform(feature_frame)
 
@@ -277,14 +329,14 @@ def predict_locally(payload: dict, model_name: str) -> dict:
     prediction = int(classifier.predict(scaled_features)[0])
     segment, description = PRICE_DESCRIPTIONS[prediction]
     return {
-        "model": MODEL_LABELS[model_name],
+        "model": MODEL_LABELS[chosen_model],
         "segment": segment,
         "description": description,
     }
 
 
 if st.button("Dự đoán phân khúc", type="primary", width="stretch"):
-    payload = {
+    request_payload = {
         "battery_power": battery_power,
         "blue": blue,
         "clock_speed": clock_speed,
@@ -307,14 +359,14 @@ if st.button("Dự đoán phân khúc", type="primary", width="stretch"):
         "wifi": wifi,
     }
 
-    model_name = MODEL_OPTIONS[selected_model_label]
+    target_model = MODEL_OPTIONS[selected_model_label]
     inference_mode = "FastAPI REST API"
 
     try:
         response = requests.post(
             API_URL,
-            params={"model": model_name},
-            json=payload,
+            params={"model": target_model},
+            json=request_payload,
             timeout=3,
         )
         response.raise_for_status()
@@ -322,7 +374,7 @@ if st.button("Dự đoán phân khúc", type="primary", width="stretch"):
     except requests.RequestException:
         inference_mode = "Mô hình tích hợp trực tiếp (Standalone)"
         try:
-            result = predict_locally(payload, model_name)
+            result = predict_locally(request_payload, target_model)
         except FileNotFoundError as model_error:
             st.error(f"Không tìm thấy model để dự đoán: {model_error}")
             st.stop()
