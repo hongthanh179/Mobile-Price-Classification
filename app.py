@@ -1,7 +1,7 @@
 import json
 import os
 import sys
-from pathlib import Path
+from pathlib import Pathram = st.slider
 
 import pandas as pd
 import requests
@@ -282,7 +282,7 @@ col1, col2, col3 = st.columns(3)
 
 with col1:
     st.subheader("Bộ xử lý và bộ nhớ")
-    ram = st.slider("Dung lượng RAM (MB)", 256, 4000, step=128, key="ram")
+    ram = st.slider("Dung lượng RAM (MB)", 256, 3998, step=2, key="ram")
     battery_power = st.slider("Dung lượng pin (mAh)", 500, 2000, step=50, key="battery_power")
     int_memory = st.slider("Bộ nhớ trong (GB)", 2, 64, key="int_memory")
     n_cores = st.selectbox("Số nhân CPU", [1, 2, 4, 6, 8], key="n_cores")
