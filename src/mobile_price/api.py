@@ -50,8 +50,8 @@ class MobileSpecifications(BaseModel):
     ram: int = Field(
         ...,
         ge=256,
-        le=3968,
-        description="Dung lượng RAM: từ 256 đến 3968 MB",
+        le=3998,
+        description="Dung lượng RAM: từ 256 đến 3998 MB",
     )
     battery_power: int = Field(
         ...,
