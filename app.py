@@ -1,7 +1,7 @@
 import json
 import os
 import sys
-from pathlib import Pathram = st.slider
+from pathlib import Path
 
 import pandas as pd
 import requests
