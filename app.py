@@ -12,13 +12,36 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from src.mobile_price.api import (
-    FEATURE_COLUMNS,
     MODEL_LABELS,
     MobileSpecifications,
     PRICE_DESCRIPTIONS,
-    build_feature_frame,
     load_artifacts,
 )
+
+DEFAULT_FEATURE_COLUMNS = [
+    "battery_power",
+    "blue",
+    "clock_speed",
+    "dual_sim",
+    "fc",
+    "four_g",
+    "int_memory",
+    "m_dep",
+    "mobile_wt",
+    "n_cores",
+    "pc",
+    "px_height",
+    "px_width",
+    "ram",
+    "sc_h",
+    "sc_w",
+    "talk_time",
+    "three_g",
+    "touch_screen",
+    "wifi",
+    "px_area",
+    "sc_area",
+]
 
 st.set_page_config(page_title="Phân loại giá điện thoại", layout="wide")
 API_URL = os.getenv("MOBILE_PRICE_API_URL", "http://127.0.0.1:8000/predict")
@@ -288,7 +311,7 @@ col1, col2, col3 = st.columns(3)
 
 with col1:
     st.subheader("Bộ xử lý và bộ nhớ")
-    ram = st.slider("Dung lượng RAM (MB)", 256, 3998, step=2, key="ram")
+    ram = st.slider("Dung lượng RAM (MB)", 256, 4000, step=128, key="ram")
     battery_power = st.slider("Dung lượng pin (mAh)", 500, 2000, step=50, key="battery_power")
     int_memory = st.slider("Bộ nhớ trong (GB)", 2, 64, key="int_memory")
     n_cores = st.selectbox("Số nhân CPU", [1, 2, 4, 6, 8], key="n_cores")
@@ -324,12 +347,16 @@ def predict_locally(spec_payload: dict, chosen_model: str) -> dict:
     specifications = MobileSpecifications(**spec_payload)
     classifier, scaler = get_cached_artifacts(chosen_model)
 
+    data = specifications.model_dump()
+    data["px_area"] = data["px_height"] * data["px_width"]
+    data["sc_area"] = data["sc_h"] * data["sc_w"]
+
     feature_order = (
         list(scaler.feature_names_in_)
         if hasattr(scaler, "feature_names_in_")
-        else FEATURE_COLUMNS
+        else DEFAULT_FEATURE_COLUMNS
     )
-    feature_frame = build_feature_frame(specifications, feature_order=feature_order)
+    feature_frame = pd.DataFrame([data])[feature_order]
     scaled_features = scaler.transform(feature_frame)
 
     if hasattr(classifier, "feature_names_in_"):

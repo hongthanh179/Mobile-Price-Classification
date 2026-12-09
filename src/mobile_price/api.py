@@ -370,7 +370,7 @@ def health_check() -> dict:
     description=(
         "Nhận 20 thông số phần cứng của thiết bị di động (JSON) và trả về phân khúc giá (Mức 0 – Mức 3).\n\n"
         "**Phạm vi giá trị hợp lệ của 20 thuộc tính đầu vào:**\n"
-        "- **Bộ xử lý & Bộ nhớ:** `ram` (256–3968 MB), `battery_power` (500–2000 mAh), `int_memory` (2–64 GB), `n_cores` (1, 2, 4, 6, 8 nhân), `clock_speed` (0.5–3.0 GHz)\n"
+        "- **Bộ xử lý & Bộ nhớ:** `ram` (256–3998 MB), `battery_power` (500–2000 mAh), `int_memory` (2–64 GB), `n_cores` (1, 2, 4, 6, 8 nhân), `clock_speed` (0.5–3.0 GHz)\n"
         "- **Màn hình & Camera:** `px_width` (500–2000 px), `px_height` (100–2000 px), `sc_h` (5–20 cm), `sc_w` (1–18 cm), `pc` (0–20 MP), `fc` (0–20 MP)\n"
         "- **Kích thước & Pin:** `mobile_wt` (80–200 g), `m_dep` (0.1–1.0 cm), `talk_time` (2–20 giờ)\n"
         "- **Kết nối & Cảm ứng (0 = Không, 1 = Có):** `dual_sim`, `four_g`, `three_g`, `wifi`, `blue`, `touch_screen`"
