@@ -9,6 +9,31 @@ from pydantic import BaseModel, Field
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MODELS_DIR = PROJECT_ROOT / "models"
 
+FEATURE_COLUMNS = [
+    "battery_power",
+    "blue",
+    "clock_speed",
+    "dual_sim",
+    "fc",
+    "four_g",
+    "int_memory",
+    "m_dep",
+    "mobile_wt",
+    "n_cores",
+    "pc",
+    "px_height",
+    "px_width",
+    "ram",
+    "sc_h",
+    "sc_w",
+    "talk_time",
+    "three_g",
+    "touch_screen",
+    "wifi",
+    "px_area",
+    "sc_area",
+]
+
 MODEL_LABELS = {
     "svm": "Linear SVM",
     "random_forest": "Random Forest",
@@ -289,11 +314,15 @@ PRESET_API_EXAMPLES = {
 }
 
 
-def build_feature_frame(specifications: MobileSpecifications) -> pd.DataFrame:
+def build_feature_frame(
+    specifications: MobileSpecifications,
+    feature_order: list[str] | None = None,
+) -> pd.DataFrame:
     data = specifications.model_dump()
     data["px_area"] = data["px_height"] * data["px_width"]
     data["sc_area"] = data["sc_h"] * data["sc_w"]
-    return pd.DataFrame([data])
+    ordered_cols = feature_order or FEATURE_COLUMNS
+    return pd.DataFrame([data])[ordered_cols]
 
 
 def _resolve_artifact_path(candidates: list[str], artifact_label: str) -> Path:
@@ -362,9 +391,12 @@ def predict_price_range(
     except FileNotFoundError as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
-    feature_frame = build_feature_frame(specifications)
-    if hasattr(scaler, "feature_names_in_"):
-        feature_frame = feature_frame[list(scaler.feature_names_in_)]
+    feature_order = (
+        list(scaler.feature_names_in_)
+        if hasattr(scaler, "feature_names_in_")
+        else FEATURE_COLUMNS
+    )
+    feature_frame = build_feature_frame(specifications, feature_order=feature_order)
 
     scaled_features = scaler.transform(feature_frame)
     if hasattr(classifier, "feature_names_in_"):

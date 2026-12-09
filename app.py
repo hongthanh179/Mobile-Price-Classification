@@ -12,6 +12,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from src.mobile_price.api import (
+    FEATURE_COLUMNS,
     MODEL_LABELS,
     MobileSpecifications,
     PRICE_DESCRIPTIONS,
@@ -218,6 +219,11 @@ def load_selected_scenario() -> None:
         st.session_state[k] = val
 
 
+@st.cache_resource
+def get_cached_artifacts(chosen_model: str):
+    return load_artifacts(chosen_model)
+
+
 st.title("Dự đoán phân khúc giá thiết bị di động")
 st.write(
     "Ứng dụng hỗ trợ ước tính phân khúc giá của điện thoại dựa trên cấu hình phần cứng. "
@@ -316,8 +322,14 @@ st.write("---")
 
 def predict_locally(spec_payload: dict, chosen_model: str) -> dict:
     specifications = MobileSpecifications(**spec_payload)
-    classifier, scaler = load_artifacts(chosen_model)
-    feature_frame = build_feature_frame(specifications)
+    classifier, scaler = get_cached_artifacts(chosen_model)
+
+    feature_order = (
+        list(scaler.feature_names_in_)
+        if hasattr(scaler, "feature_names_in_")
+        else FEATURE_COLUMNS
+    )
+    feature_frame = build_feature_frame(specifications, feature_order=feature_order)
     scaled_features = scaler.transform(feature_frame)
 
     if hasattr(classifier, "feature_names_in_"):
@@ -367,7 +379,7 @@ if st.button("Dự đoán phân khúc", type="primary", width="stretch"):
             API_URL,
             params={"model": target_model},
             json=request_payload,
-            timeout=3,
+            timeout=0.5,
         )
         response.raise_for_status()
         result = response.json()
