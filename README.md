@@ -4,10 +4,11 @@
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)
 ![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-Linear%20SVM-F7931E?logo=scikitlearn&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-REST%20API-009688?logo=fastapi&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Web%20App-FF4B4B?logo=streamlit&logoColor=white)
-![Accuracy](https://img.shields.io/badge/Accuracy-97.00%25-brightgreen)
+![Accuracy](https://img.shields.io/badge/Accuracy-96.25%25-brightgreen)
 
-Hệ thống Học máy phân loại phân khúc giá điện thoại di động thành 4 nhóm từ phổ thông đến cao cấp dựa trên các thông số cấu hình phần cứng. Dự án được tổ chức theo kiến trúc pipeline module hóa và triển khai giao diện tương tác trực tiếp bằng **Streamlit**.
+Hệ thống Học máy phân loại phân khúc giá điện thoại di động thành 4 nhóm từ phổ thông đến cao cấp dựa trên các thông số cấu hình phần cứng. Dự án được tổ chức theo quy trình **CRISP-DM** kết hợp kiến trúc pipeline module hóa, cung cấp dịch vụ suy luận **FastAPI** và giao diện tương tác trực tiếp bằng **Streamlit**.
 
 ---
 
@@ -30,7 +31,7 @@ Trong thị trường thiết bị di động cạnh tranh cao, việc định v
 * **Mức 0 (`Low`):** Phân khúc phổ thông.
 * **Mức 1 (`Medium`):** Phân khúc tầm trung.
 * **Mức 2 (`High`):** Phân khúc cận cao cấp.
-* **Mức 3 (`Very High`):** Phân khúc cao cấp.
+* **Mức 3 (`Very High`):** Phân khúc cao cấp (Flagship).
 
 [↑ Quay lại đầu trang](#top)
 
@@ -41,34 +42,41 @@ Trong thị trường thiết bị di động cạnh tranh cao, việc định v
 ```text
 Mobile-Price-Classification/
 ├── config/
-│   └── params.yaml                      # Tham số cấu hình pipeline và siêu tham số mô hình
+│   └── params.yaml                         # Tham số cấu hình pipeline và siêu tham số mô hình
 ├── data/
-│   ├── external/                        # Dữ liệu bổ sung bên ngoài (nếu có)
-│   ├── processed/                       # Dữ liệu sạch sau tiền xử lý (train_cleaned.csv)
-│   └── raw/                             # Dữ liệu thô ban đầu (train.csv)
+│   ├── external/                           # Dữ liệu bổ sung bên ngoài (nếu có)
+│   ├── processed/                          # Dữ liệu sạch sau tiền xử lý (train_cleaned.csv)
+│   └── raw/                                # Dữ liệu thô ban đầu từ Kaggle (train.csv)
 ├── models/
-│   ├── best_svm_model.joblib            # Trọng số mô hình Linear SVM đã huấn luyện
-│   └── scaler.joblib                    # Bộ chuẩn hóa dữ liệu StandardScaler
+│   ├── best_svm_model.joblib               # Mô hình Linear SVM tối ưu (C = 1.0)
+│   ├── rf_model.joblib                     # Mô hình Random Forest đối chứng
+│   └── scaler.joblib                       # Bộ chuẩn hóa dữ liệu StandardScaler
 ├── notebooks/
-│   ├── 01_exploratory_data_analysis.ipynb  # Phân tích khám phá dữ liệu (EDA)
-│   └── 02_model_experiments.ipynb          # Thử nghiệm và so sánh các mô hình
+│   ├── 01_exploratory_data_analysis.ipynb  # Phân tích khám phá dữ liệu (EDA) & tiền xử lý
+│   ├── 02_model_experiments.ipynb          # Thực nghiệm, tinh chỉnh và đánh giá Linear SVM
+│   └── 03_random_forest_experiments.ipynb  # Thực nghiệm chuyên sâu Decision Tree & Random Forest
 ├── reports/
-│   ├── figures/                         # Biểu đồ phân tích, ma trận nhầm lẫn và sơ đồ luồng
-│   └── metrics.json                     # Báo cáo chỉ số đánh giá chi tiết (JSON)
+│   ├── figures/                            # Biểu đồ phân tích, ma trận nhầm lẫn và sơ đồ luồng
+│   ├── metrics.json                        # Báo cáo chỉ số đánh giá chi tiết Linear SVM (JSON)
+│   └── metrics_rf.json                     # Báo cáo chỉ số đánh giá chi tiết Random Forest (JSON)
 ├── src/
 │   └── mobile_price/
-│       ├── __init__.py                  # Khởi tạo package mobile_price
-│       ├── data_preprocessing.py        # Làm sạch dữ liệu và tạo đặc trưng phái sinh
-│       ├── model_training.py            # Huấn luyện Linear SVM và lưu artifacts
-│       ├── model_evaluation.py          # Đánh giá trên tập kiểm thử và xuất biểu đồ
-│       └── utils.py                     # Các hàm tiện ích quản lý đường dẫn và đọc/ghi file
-├── .gitignore                           # Cấu hình loại trừ file tạm khỏi Git
-├── app.py                               # Ứng dụng web dự đoán trực quan (Streamlit)
-├── draw_pipeline.py                     # Script vẽ sơ đồ luồng xử lý hệ thống
-├── main.py                              # Điểm khởi chạy toàn bộ pipeline huấn luyện
-├── README.md                            # Tài liệu hướng dẫn dự án
-├── requirements.txt                     # Danh sách thư viện phụ thuộc
-└── setup.py                             # Cấu hình đóng gói package
+│       ├── __init__.py                     # Khởi tạo package mobile_price
+│       ├── api.py                          # Dịch vụ RESTful API suy luận (FastAPI)
+│       ├── data_preprocessing.py           # Làm sạch dữ liệu và tạo đặc trưng phái sinh
+│       ├── model_evaluation.py             # Đánh giá trên tập kiểm thử và xuất biểu đồ
+│       ├── model_training.py               # Huấn luyện Linear SVM và lưu artifacts
+│       ├── rf_training.py                  # Huấn luyện, tinh chỉnh và đối chiếu Random Forest
+│       └── utils.py                        # Các hàm tiện ích quản lý đường dẫn và đọc/ghi file
+├── test/
+│   └── test_api.py                         # Kiểm thử đơn vị (Unit Tests) cho lược đồ và API suy luận
+├── .gitignore                              # Cấu hình loại trừ file tạm khỏi Git
+├── app.py                                  # Ứng dụng web dự đoán tương tác (Streamlit)
+├── draw_pipeline.py                        # Script vẽ sơ đồ luồng xử lý hệ thống
+├── main.py                                 # Điểm khởi chạy toàn bộ pipeline huấn luyện chính
+├── README.md                               # Tài liệu hướng dẫn dự án
+├── requirements.txt                        # Danh sách thư viện phụ thuộc
+└── setup.py                                # Cấu hình đóng gói package
 ```
 
 [↑ Quay lại đầu trang](#top)
@@ -78,17 +86,18 @@ Mobile-Price-Classification/
 ## 3. Quy trình xử lý và mô hình hóa
 
 1. **Làm sạch dữ liệu (`data_preprocessing.py`):**
-   * Xử lý các giá trị `0` bất hợp lý về mặt vật lý ở hai thuộc tính chiều rộng màn hình (`sc_w`) và chiều cao điểm ảnh (`px_height`) bằng giá trị trung vị (`median`) của các mẫu hợp lệ (`> 0`).
+   * Xử lý các giá trị `0` bất hợp lý về mặt vật lý ở hai thuộc tính chiều rộng màn hình (`sc_w` — 180 mẫu) và chiều cao điểm ảnh (`px_height` — 2 mẫu) bằng giá trị trung vị (`median`) của các mẫu hợp lệ (`> 0`).
 2. **Kỹ nghệ đặc trưng (Feature Engineering):**
    * Tạo thêm 2 đặc trưng tương tác phản ánh không gian hiển thị thực tế:
      * `px_area = px_height * px_width` (Tổng số điểm ảnh màn hình)
-     * `sc_area = sc_h * sc_w` (Diện tích bề mặt màn hình)
+     * `sc_area = sc_h * sc_w` (Diện tích bề mặt màn hình vật lý)
    * Nâng tổng số đặc trưng đầu vào từ 20 lên **22 thuộc tính**.
 3. **Phân chia dữ liệu và Chuẩn hóa:**
    * Chia tập dữ liệu theo tỷ lệ **80% huấn luyện (1.600 mẫu) / 20% kiểm thử (400 mẫu)** có phân tầng (`stratify=y`, `random_state=42`).
-   * Áp dụng `StandardScaler` (`fit` trên tập huấn luyện và `transform` trên tập kiểm thử) để tránh rò rỉ dữ liệu (Data Leakage).
-4. **Huấn luyện mô hình (`model_training.py`):**
-   * Sử dụng thuật toán **Support Vector Machine với nhân tuyến tính (`SVC(kernel='linear', C=1.0, random_state=42)`)**.
+   * Áp dụng `StandardScaler` (chỉ `fit` trên tập huấn luyện và `transform` trên tập kiểm thử) để ngăn ngừa rò rỉ dữ liệu (Data Leakage).
+4. **Huấn luyện & Đối chiếu mô hình (`model_training.py`, `rf_training.py`):**
+   * **Mô hình chính:** Support Vector Machine với nhân tuyến tính (`SVC(kernel='linear', C=1.0, random_state=42)`), ưu tiên biên phân tách rộng và khả năng tổng quát hóa ổn định.
+   * **Mô hình đối chứng:** Random Forest tối ưu qua `GridSearchCV` (`n_estimators=100`, `max_features=0.7`, `min_samples_leaf=2`, `random_state=42`).
 
 [↑ Quay lại đầu trang](#top)
 
@@ -96,17 +105,21 @@ Mobile-Price-Classification/
 
 ## 4. Kết quả thực nghiệm
 
-Đánh giá mô hình **Linear SVM** trên tập kiểm thử độc lập gồm **400 mẫu** (100 mẫu mỗi phân khúc):
+Đánh giá mô hình chính **Linear SVM (`C = 1.0`)** trên tập kiểm thử độc lập gồm **400 mẫu** (100 mẫu mỗi phân khúc):
 
 | Phân khúc giá (`price_range`) | Precision | Recall | F1-score | Support |
 | :--- | :---: | :---: | :---: | :---: |
-| **0 (Phổ thông - Low)** | 0.99 | 0.99 | 0.99 | 100 |
-| **1 (Tầm trung - Medium)** | 0.97 | 0.95 | 0.96 | 100 |
-| **2 (Cận cao cấp - High)** | 0.94 | 0.96 | 0.95 | 100 |
-| **3 (Cao cấp - Very High)** | 0.98 | 0.98 | 0.98 | 100 |
-| **Accuracy (Độ chính xác tổng thể)** | — | — | **0.97** | **400** |
-| **Macro Avg (Trung bình cộng)** | **0.97** | **0.97** | **0.97** | **400** |
-| **Weighted Avg (Trung bình trọng số)** | **0.97** | **0.97** | **0.97** | **400** |
+| **0 (Phổ thông - Low)** | 0.98 | 0.98 | 0.98 | 100 |
+| **1 (Tầm trung - Medium)** | 0.96 | 0.94 | 0.95 | 100 |
+| **2 (Cận cao cấp - High)** | 0.95 | 0.94 | 0.94 | 100 |
+| **3 (Cao cấp - Very High)** | 0.96 | 0.99 | 0.98 | 100 |
+| **Accuracy (Độ chính xác tổng thể)** | — | — | **96.25%** | **400** |
+| **Macro Avg (Trung bình cộng)** | **0.96** | **0.96** | **0.96** | **400** |
+| **Weighted Avg (Trung bình trọng số)** | **0.96** | **0.96** | **0.96** | **400** |
+
+**Đối chiếu tổng hợp hai mô hình trên tập kiểm thử:**
+* **Linear SVM (`C = 1.0`):** Accuracy **96.25%** (385/400 mẫu đúng), Macro F1 **96.24%** (toàn bộ 15 mẫu sai chỉ nằm ở các phân khúc liền kề).
+* **Random Forest tối ưu:** Accuracy **91.50%** (366/400 mẫu đúng), Macro F1 **91.50%**.
 
 [↑ Quay lại đầu trang](#top)
 
@@ -116,7 +129,7 @@ Mobile-Price-Classification/
 
 ### Bước 1: Clone repository về máy
 ```bash
-git clone https://github.com/hongthanh179/Mobile-Price-Classification.git
+git clone [https://github.com/hongthanh179/Mobile-Price-Classification.git](https://github.com/hongthanh179/Mobile-Price-Classification.git)
 cd Mobile-Price-Classification
 ```
 
@@ -131,34 +144,35 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Bước 3: Chạy lại pipeline huấn luyện và đánh giá SVM (tùy chọn)
-*(Bỏ qua bước này nếu sử dụng trực tiếp trọng số đã huấn luyện sẵn trong thư mục `models/`)*
+### Bước 3: Chạy lại pipeline huấn luyện và đánh giá (tùy chọn)
+*(Bỏ qua bước này nếu sử dụng trực tiếp các artifact đã đóng gói sẵn trong thư mục `models/`)*
 ```bash
+# Huấn luyện và đánh giá mô hình chính Linear SVM (C = 1.0):
 python main.py
+
+# Huấn luyện và đánh giá mô hình đối chứng Random Forest:
+python -m src.mobile_price.rf_training
 ```
-Lưu ý: `main.py` chạy lại pipeline SVM và ghi đè các artifact SVM hiện có. Artifact `best_svm_model.joblib` hiện dùng `C=10`, còn `model_training.py` và `params.yaml` vẫn đặt `C=1.0`; không chạy lại pipeline nếu muốn giữ nguyên artifact và kết quả hiện tại. Để chỉ chạy phần Random Forest của Nguyễn Hoàng Thái, dùng lệnh ở mục bên dưới.
+*(Lưu ý: `.gitignore` loại trừ dữ liệu thô trong `data/raw/`. Nếu chạy lại pipeline từ đầu, vui lòng tải bộ dữ liệu từ Kaggle và đặt vào `data/raw/train.csv`).*
 
 ### Bước 4: Khởi chạy API và giao diện Streamlit
-Mở hai terminal tại thư mục dự án. Terminal thứ nhất chạy API:
+Mở hai terminal tại thư mục gốc dự án. Terminal thứ nhất chạy dịch vụ FastAPI:
 ```bash
 uvicorn src.mobile_price.api:app --reload
 ```
 
-Terminal thứ hai chạy giao diện:
+Terminal thứ hai chạy giao diện web Streamlit:
 ```bash
 streamlit run app.py
 ```
-Ứng dụng mở tại `http://localhost:8501`; tài liệu tương tác của API tại `http://127.0.0.1:8000/docs`.
-Trên giao diện, chọn **Linear SVM — Nguyễn Hồng Thanh** hoặc **Random Forest — Nguyễn Hoàng Thái** để dự đoán bằng mô hình tương ứng. Bảng so sánh hiển thị Accuracy và Macro F1 trên tập kiểm thử.
+* Giao diện ứng dụng mở tại: `http://localhost:8501`
+* Tài liệu tương tác Swagger UI của API tại: `http://127.0.0.1:8000/docs`
+* Trên giao diện, chọn **Linear SVM** hoặc **Random Forest** cùng các kịch bản cấu hình mẫu để kiểm thử và so sánh dự đoán trực tiếp.
 
-### Thí nghiệm Decision Tree và Random Forest
-Đặt dataset Kaggle tại `data/raw/train.csv`, sau đó chạy:
+### Bước 5: Chạy kiểm thử đơn vị (Unit Tests)
 ```bash
-python -m src.mobile_price.rf_training
+python -m unittest discover -s test -v
 ```
-Lệnh này dùng lại `models/scaler.joblib`, thực hiện Stratified 5-Fold CV và đánh giá mô hình tốt nhất trên cùng tập test 80/20. Kết quả được lưu riêng vào `models/rf_model.joblib`, `reports/metrics_rf.json`, các bảng CSV và hình trong `reports/figures/`; nó cũng so sánh thứ hạng đặc trưng với Linear SVM. Lệnh không ghi đè model hay metrics của SVM.
-
-Lưu ý: `.gitignore` loại trừ các tệp dữ liệu trong `data/raw/` và `data/processed/`. Nếu cần người chấm tái chạy thực nghiệm từ file ZIP, hãy kèm dataset hoặc hướng dẫn tải nguồn Kaggle.
 
 [↑ Quay lại đầu trang](#top)
 
@@ -166,7 +180,7 @@ Lưu ý: `.gitignore` loại trừ các tệp dữ liệu trong `data/raw/` và 
 
 ## 6. Triển khai ứng dụng web
 
-Streamlit gọi FastAPI qua biến môi trường `MOBILE_PRICE_API_URL` (mặc định `http://127.0.0.1:8000/predict`). Khi triển khai lên đám mây, cần triển khai API riêng và cấu hình URL công khai của API trong phần Secrets/Environment Variables của Streamlit; địa chỉ localhost trên máy cá nhân không dùng được từ Streamlit Cloud.
+Ứng dụng Streamlit kết nối với FastAPI thông qua biến môi trường `MOBILE_PRICE_API_URL` (mặc định `http://127.0.0.1:8000/predict`). Khi triển khai trực tiếp lên **Streamlit Community Cloud** mà không chạy kèm dịch vụ API độc lập, giao diện tự động kích hoạt chế độ dự phòng **Standalone** (nạp trực tiếp trọng số từ `models/` kèm bộ nhớ đệm `@st.cache_resource`), đảm bảo hệ thống vận hành ổn định và phản hồi tức thì.
 
 [↑ Quay lại đầu trang](#top)
 
@@ -175,7 +189,11 @@ Streamlit gọi FastAPI qua biến môi trường `MOBILE_PRICE_API_URL` (mặc 
 ## 7. Thông tin đồ án
 
 * **Đề tài:** Dự đoán phân khúc giá thiết bị di động (Mobile Price Classification)
-* **Sinh viên thực hiện:** Nguyễn Hồng Thanh, Nguyễn Hoàng Thái
-* **Công nghệ sử dụng:** Python, Scikit-learn, Pandas, NumPy, Matplotlib, Seaborn, Streamlit
+* **Học phần:** Máy học — Khoa Công nghệ Thông tin, Trường Đại học Sài Gòn (SGU)
+* **Giảng viên hướng dẫn:** TS. Nguyễn Thanh Phước
+* **Sinh viên thực hiện:**
+  * Nguyễn Hoàng Thái — `3124560079`
+  * Nguyễn Hồng Thanh — `3124720065`
+* **Công nghệ sử dụng:** Python, Scikit-learn, FastAPI, Pydantic, Streamlit, Pandas, NumPy, Matplotlib, Seaborn
 
 [↑ Quay lại đầu trang](#top)

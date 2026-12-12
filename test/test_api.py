@@ -57,13 +57,16 @@ class PredictionApiTests(unittest.TestCase):
         model = StubModel()
         specifications = api.MobileSpecifications(**valid_specifications())
 
+        self.assertEqual(api.predict_price_range.__defaults__[0].default, "svm")
+
         with patch.object(
             api, "load_artifacts", return_value=(model, scaler)
         ) as load:
-            response = api.predict_price_segment(specifications)
+            response = api.predict_price_range(specifications, model="svm")
 
-        self.assertEqual(response.prediction, 2)
-        self.assertEqual(response.model, "Linear SVM")
+        self.assertEqual(response["prediction"], 2)
+        self.assertEqual(response["model"], "Linear SVM")
+        self.assertEqual(response["segment"], api.PRICE_DESCRIPTIONS[2][0])
         load.assert_called_once_with("svm")
         self.assertEqual(list(scaler.features.columns), api.FEATURE_COLUMNS)
 
@@ -73,14 +76,15 @@ class PredictionApiTests(unittest.TestCase):
         specifications = api.MobileSpecifications(**valid_specifications())
 
         with patch.object(api, "load_artifacts", return_value=(model, scaler)) as load:
-            response = api.predict_price_segment(
+            response = api.predict_price_range(
                 specifications,
                 model="random_forest",
             )
 
         load.assert_called_once_with("random_forest")
-        self.assertEqual(response.model, "Random Forest")
-        self.assertEqual(response.prediction, 2)
+        self.assertEqual(response["model"], "Random Forest")
+        self.assertEqual(response["prediction"], 2)
+        self.assertEqual(response["segment"], api.PRICE_DESCRIPTIONS[2][0])
 
     def test_rejects_non_binary_connection_values(self):
         payload = valid_specifications()
